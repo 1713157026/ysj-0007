@@ -1,0 +1,11 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: user-service-south
+
+mock:
+  service:
+    name: user-service
+    region: south

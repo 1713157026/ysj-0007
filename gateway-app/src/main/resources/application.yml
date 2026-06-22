@@ -1,0 +1,133 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-app
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: user-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=2
+        - id: order-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=2
+        - id: admin-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/admin/**
+          filters:
+            - StripPrefix=2
+
+gateway:
+  auth:
+    enabled: true
+    token-header: Authorization
+    token-prefix: "Bearer "
+    secret-key: gateway-demo-secret-key-please-change-in-production-2024-abcdef
+    token-expire-time: 86400000
+    exclude-paths:
+      - /api/auth/login
+      - /api/auth/health
+      - /api/auth/verify
+      - /actuator/**
+    exclude-path-patterns:
+      - /api/auth/**
+
+  rate-limit:
+    enabled: true
+    default-replenish-rate: 10
+    default-burst-capacity: 20
+    default-requested-tokens: 1
+    exclude-paths:
+      - /api/auth/health
+      - /api/auth/verify
+      - /actuator/**
+    rules:
+      /api/user/**:
+        replenish-rate: 5
+        burst-capacity: 10
+        key-resolver: ip
+      /api/order/**:
+        replenish-rate: 20
+        burst-capacity: 50
+        key-resolver: user
+      /api/admin/**:
+        replenish-rate: 100
+        burst-capacity: 200
+        key-resolver: user
+
+  route:
+    enabled: true
+    business-header: X-Business-Region
+    business-routes:
+      user-north:
+        name: 用户服务-华北区
+        uri: http://localhost:8081
+        path-patterns:
+          - /api/user/**
+        regions:
+          - north
+          - beijing
+      user-south:
+        name: 用户服务-华南区
+        uri: http://localhost:8091
+        path-patterns:
+          - /api/user/**
+        regions:
+          - south
+          - guangzhou
+      order-north:
+        name: 订单服务-华北区
+        uri: http://localhost:8082
+        path-patterns:
+          - /api/order/**
+        regions:
+          - north
+          - beijing
+      order-south:
+        name: 订单服务-华南区
+        uri: http://localhost:8092
+        path-patterns:
+          - /api/order/**
+        regions:
+          - south
+          - guangzhou
+    role-permissions:
+      - role: ADMIN
+        allowed-paths:
+          - /**
+      - role: USER
+        allowed-paths:
+          - /api/user/**
+          - /api/order/**
+        denied-paths:
+          - /api/admin/**
+      - role: GUEST
+        allowed-paths:
+          - /api/user/info
+          - /api/order/list
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO

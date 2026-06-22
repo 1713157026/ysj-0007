@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: mock-service
+
+server:
+  port: 8081
+
+mock:
+  service:
+    name: user-service
+    region: default
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

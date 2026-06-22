@@ -1,0 +1,11 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: order-service-north
+
+mock:
+  service:
+    name: order-service
+    region: north

@@ -1,0 +1,4 @@
+com\gateway\app\controller\AuthController$LoginRequest.class
+com\gateway\app\controller\AuthController$MockUser.class
+com\gateway\app\controller\AuthController.class
+com\gateway\app\GatewayApplication.class
